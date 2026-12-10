@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CraftLoom — Single-File Handcrafted Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Red+Hat+Mono:wght@500&family=Yrsa:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FFF8F6;
+      --surface-lowest: #FFFFFF;
+      --surface-low: #FFF1ED;
+      --surface-container: #FDEAE4;
+      --surface-high: #F7E4DF;
+      --on-surface: #231916;
+      --on-muted: #56423C;
+      --outline: #89726B;
+      --outline-var: #DCC1B8;
+      --primary: #893315;
+      --on-primary: #FFFFFF;
+      --primary-hover: #A84A2A;
+      --tertiary: #005764;
+      --on-tertiary: #FFFFFF;
+      --success: #2E6B47;
+      --on-success: #FFFFFF;
+      --warning: #9A5B00;
+      --error: #BA1A1A;
+    }
+    html.dark {
+      --bg: #1A110E;
+      --surface-lowest: #150C09;
+      --surface-low: #231916;
+      --surface-container: #271D1A;
+      --surface-high: #322824;
+      --on-surface: #F1DED9;
+      --on-muted: #DCC1B8;
+      --outline: #A48B84;
+      --outline-var: #56423C;
+      --primary: #FFB59E;
+      --on-primary: #5D1800;
+      --primary-hover: #A84A2A;
+      --tertiary: #80D3E5;
+      --on-tertiary: #00363F;
+      --success: #6FD096;
+      --on-success: #00391D;
+      --warning: #FFB951;
+      --error: #FFB4AB;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Lato", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--on-surface);
+      line-height: 1.5;
+    }
+    h1, h2, h3, h4, .font-display { font-family: "Yrsa", Georgia, serif; margin: 0; }
+    .mono { font-family: "Red Hat Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header: 3-zone Top Bar Contract */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg);
+      border-bottom: 1px solid var(--outline-var);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      padding: 14px 24px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .brand { font-family: "Yrsa", Georgia, serif; font-size: 26px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 28px; font-size: 14px; font-weight: 700; color: var(--on-muted); }
+    .nav-links a { white-space: nowrap; }
+    .nav-links a:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
+    @media (max-width: 760px) { .nav-links { display: none; } }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 42px; padding: 10px 18px; border: none; border-radius: 8px;
+      background: var(--primary); color: var(--on-primary); font-size: 14px; font-weight: 700;
+      white-space: nowrap; transition: background 120ms ease-out;
+    }
+    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 40px; padding: 8px 16px; border: 1px solid var(--outline-var); border-radius: 8px;
+      background: var(--surface-low); color: var(--on-surface); font-size: 13px; font-weight: 700;
+      white-space: nowrap; transition: background 120ms ease-out;
+    }
+    .btn-secondary:hover { background: var(--surface-container); }
+    .btn-tertiary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 40px; padding: 8px 14px; border: none; border-radius: 8px;
+      background: var(--tertiary); color: var(--on-tertiary); font-size: 13px; font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Hero */
+    .hero { padding: 32px 0 48px; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: stretch; }
+    @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; } }
+    .hero-copy {
+      background: var(--surface-lowest); border: 1px solid var(--outline-var);
+      border-radius: 16px; padding: 36px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .hero-kicker { font-size: 12px; font-weight: 700; color: var(--tertiary); margin: 0; }
+    .hero-title { font-size: clamp(34px, 4vw, 44px); line-height: 1.12; margin-top: 12px; text-wrap: balance; }
+    .hero-desc { color: var(--on-muted); margin: 16px 0 0; max-width: 54ch; font-size: 16px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .hero-art {
+      background: var(--surface-container); border: 1px solid var(--outline-var);
+      border-radius: 16px; overflow: hidden; min-height: 280px;
+    }
+    .guarantees { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; }
+    @media (max-width: 960px) { .guarantees { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .guarantees { grid-template-columns: 1fr; } }
+    .guarantee-card {
+      background: var(--surface-low); border: 1px solid var(--outline-var);
+      border-radius: 12px; padding: 16px 18px;
+    }
+    .guarantee-card strong { display: block; font-size: 14px; }
+    .guarantee-card span { display: block; font-size: 12px; color: var(--on-muted); margin-top: 4px; }
+
+    /* Sections */
+    .section { border-top: 1px solid var(--outline-var); padding: 48px 0; }
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .section-title { font-size: 32px; font-weight: 600; }
+    .section-sub { font-size: 14px; color: var(--on-muted); margin: 4px 0 0; }
+
+    /* Toolbar */
+    .toolbar {
+      margin-top: 24px; background: var(--surface-low); border: 1px solid var(--outline-var);
+      border-radius: 12px; padding: 16px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      min-height: 38px; padding: 6px 14px; border-radius: 8px; border: none;
+      background: transparent; color: var(--on-muted); font-size: 12px; font-weight: 700;
+    }
+    .tab-btn.active { background: var(--primary); color: var(--on-primary); }
+    .tab-btn:not(.active):hover { background: var(--surface-container); color: var(--on-surface); }
+    .toolbar-right { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .input {
+      min-height: 40px; padding: 8px 12px; border-radius: 8px;
+      border: 1px solid var(--outline-var); background: var(--surface-lowest);
+      font-size: 14px; outline: none;
+    }
+    .input:focus { border-color: var(--primary); }
+
+    /* Product Grid */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 28px; }
+    @media (max-width: 960px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 620px) { .grid-3 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface-lowest); border: 1px solid var(--outline-var);
+      border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 140ms ease-out;
+    }
+    .card:hover { transform: translateY(-2px); }
+    .card-media { aspect-ratio: 4/3; background: var(--surface-container); border: none; padding: 0; width: 100%; display: block; overflow: hidden; }
+    .card-body { padding: 18px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
+    .card-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--on-muted); }
+    .card-title { font-family: "Yrsa", Georgia, serif; font-size: 22px; font-weight: 600; margin-top: 8px; text-align: left; border: none; background: none; padding: 0; color: var(--on-surface); }
+    .card-title:hover { color: var(--primary); }
+    .card-desc { font-size: 14px; color: var(--on-muted); margin: 6px 0 0; }
+    .card-foot { border-top: 1px solid var(--outline-var); margin-top: 16px; padding-top: 14px; }
+    .card-price-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+
+    /* Makers & Studio */
+    .workspace-grid { display: grid; grid-template-columns: 4fr 8fr; gap: 24px; margin-top: 28px; }
+    @media (max-width: 900px) { .workspace-grid { grid-template-columns: 1fr; } }
+    .artisan-list { display: flex; flex-direction: column; gap: 12px; }
+    .artisan-btn {
+      width: 100%; text-align: left; padding: 16px; border-radius: 12px;
+      border: 1px solid var(--outline-var); background: var(--surface-lowest);
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+    .artisan-btn.active { border-color: var(--primary); background: var(--surface-container); }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 999px; color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0;
+    }
+    .panel {
+      background: var(--surface-lowest); border: 1px solid var(--outline-var);
+      border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .panel-head {
+      padding: 18px 20px; border-bottom: 1px solid var(--outline-var);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .chat-log { padding: 20px; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .msg-wrap { display: flex; flex-direction: column; }
+    .msg-wrap.buyer { align-items: flex-end; }
+    .msg-wrap.artisan { align-items: flex-start; }
+    .msg-bubble {
+      max-width: 85%; padding: 12px 16px; border-radius: 12px; font-size: 14px;
+    }
+    .msg-wrap.buyer .msg-bubble { background: var(--primary); color: var(--on-primary); }
+    .msg-wrap.artisan .msg-bubble { background: var(--surface-low); border: 1px solid var(--outline-var); }
+    .msg-time { font-size: 11px; color: var(--on-muted); margin-top: 4px; }
+    .quote-box {
+      margin-top: 10px; background: var(--surface-lowest); color: var(--on-surface);
+      border: 1px solid var(--outline-var); border-radius: 8px; padding: 12px; font-size: 12px;
+    }
+    .composer { padding: 16px 20px; border-top: 1px solid var(--outline-var); display: flex; gap: 10px; }
+    .composer .input { flex: 1; }
+    .custom-form { padding: 18px 20px; background: var(--surface-low); border-bottom: 1px solid var(--outline-var); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+    /* Modal & Drawer */
+    .backdrop {
+      position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface-lowest); border: 1px solid var(--outline-var);
+      border-radius: 16px; max-width: 860px; width: 100%; max-height: 90vh; overflow-y: auto;
+      display: grid; grid-template-columns: 1fr 1fr; position: relative;
+    }
+    @media (max-width: 720px) { .modal-card { grid-template-columns: 1fr; } }
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 70; background: rgba(0, 0, 0, 0.5);
+      display: none; justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel {
+      width: 100%; max-width: 440px; height: 100%; background: var(--surface-lowest);
+      border-left: 1px solid var(--outline-var); display: flex; flex-direction: column;
+    }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 20px; }
+
+    footer { border-top: 1px solid var(--outline-var); background: var(--surface-low); padding: 36px 0; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+    .table-wrap { border: 1px solid var(--outline-var); border-radius: 12px; overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    th, td { padding: 10px 14px; border-bottom: 1px solid var(--outline-var); }
+    th { background: var(--surface-low); color: var(--on-muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="#top" class="brand">CraftLoom</a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#catalog">Catalog</a>
+        <a href="#makers" onclick="setStudioTab('chat')">Makers</a>
+        <a href="#custom-order" onclick="setStudioTab('chat')">Custom Order</a>
+        <a href="#makers" onclick="setStudioTab('studio')">Studio Desk</a>
+      </nav>
+      <button type="button" class="btn-primary" onclick="openCart()">
+        <span>Cart</span>
+        <span class="mono" id="header-cart-count">(0)</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section id="top" class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div>
+              <p class="hero-kicker">Handcrafted Marketplace · Direct Maker Chat</p>
+              <h1 class="hero-title">Handcrafted pieces, straight from the maker's bench</h1>
+              <p class="hero-desc">
+                Explore small-batch stoneware, pit-loom Kala cotton, reclaimed teak, and smoked cane.
+                Inspect every piece, ask the artisan a question before you order, or request a custom
+                commission—all inside one standalone document.
+              </p>
+            </div>
+            <div class="hero-actions">
+              <a href="#catalog" class="btn-primary">Browse Collection →</a>
+              <button type="button" class="btn-secondary" onclick="jumpToCustom()">Request Custom Piece</button>
+            </div>
+          </div>
+          <div class="hero-art" id="hero-artwork"></div>
+        </div>
+
+        <div class="guarantees">
+          <div class="guarantee-card">
+            <strong>Direct Maker Pricing</strong>
+            <span>Transparent workshop rates in ₹ with zero middlemen markups.</span>
+          </div>
+          <div class="guarantee-card">
+            <strong>Verified Workshops</strong>
+            <span>Every piece is signed and shipped from named regional studios.</span>
+          </div>
+          <div class="guarantee-card">
+            <strong>Bespoke Custom Quotes</strong>
+            <span>Message makers directly for custom sizing, glazes, or bulk sets.</span>
+          </div>
+          <div class="guarantee-card">
+            <strong>Insured Packaging</strong>
+            <span>Double-walled honeycomb crating for stoneware, brass, and cane.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Curated craft catalog</h2>
+            <p class="section-sub">Select a craft to inspect dimensions, choose finishes, or message the maker directly.</p>
+          </div>
+          <button type="button" class="btn-secondary" id="theme-toggle-btn" onclick="toggleTheme()">Dark Mode</button>
+        </div>
+
+        <div class="toolbar">
+          <div class="tabs" id="category-tabs" role="tablist"></div>
+          <div class="toolbar-right">
+            <input type="search" id="search-input" class="input" placeholder="Search piece, maker, or city..." oninput="renderCatalog()" aria-label="Search craft catalog" />
+            <select id="sort-select" class="input" onchange="renderCatalog()" aria-label="Sort products">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="catalog-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <section id="makers" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Makers, custom requests &amp; studio desk</h2>
+            <p class="section-sub">Chat directly with verified artisans, send bespoke requests, or switch to the Seller Studio Desk.</p>
+          </div>
+          <div style="display:flex;gap:6px;padding:4px;border:1px solid var(--outline-var);border-radius:10px;background:var(--surface-low);">
+            <button type="button" id="tab-buyer-btn" class="tab-btn active" onclick="setStudioTab('chat')">Buyer Chat &amp; Custom Order</button>
+            <button type="button" id="tab-seller-btn" class="tab-btn" onclick="setStudioTab('studio')">Seller Studio Desk</button>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <aside class="artisan-list" id="artisan-list"></aside>
+          <div class="panel" id="custom-order"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong class="brand">CraftLoom</strong>
+        <p class="section-sub">Handcrafted goods &amp; direct maker communication · All prices in ₹ INR · Free shipping above ₹3,000 · COD available.</p>
+      </div>
+      <div style="display:flex;gap:20px;font-size:12px;font-weight:700;color:var(--on-muted);">
+        <a href="#top">Overview</a>
+        <a href="#catalog">Catalog</a>
+        <a href="#makers" onclick="setStudioTab('chat')">Makers &amp; Chat</a>
+        <a href="#makers" onclick="setStudioTab('studio')">Studio Desk</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="pdp-backdrop" class="backdrop" role="dialog" aria-modal="true" onclick="closeModal(event)">
+    <div class="modal-card" id="pdp-card" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <div id="cart-backdrop" class="drawer-backdrop" role="dialog" aria-modal="true" onclick="closeCart(event)">
+    <div class="drawer-panel" onclick="event.stopPropagation()">
+      <div class="panel-head">
+        <h3 style="font-size:24px;" id="cart-title">Your Craft Cart</h3>
+        <button type="button" class="btn-secondary" onclick="closeCart()">Close</button>
+      </div>
+      <div class="drawer-body" id="cart-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const ARTISANS = [
+      { id: 'art-meera', name: 'Meera Kumari', studioName: 'Kiln & Ochre Studio', city: 'Jaipur', craftFocus: 'Ceramics', years: 12, reply: '~5 min', online: true, initials: 'MK', color: '#893315', bio: 'Wheel-thrown stoneware and raw terracotta tableware fired in wood-ash batches.' },
+      { id: 'art-raghav', name: 'Raghav Nair', studioName: 'Kutch Loom Collective', city: 'Bhuj', craftFocus: 'Textiles', years: 16, reply: '~8 min', online: true, initials: 'RN', color: '#005764', bio: 'Pit-loom organic Kala cotton throws dyed with natural indigo vat and carved teak blocks.' },
+      { id: 'art-ananya', name: 'Ananya Deshmukh', studioName: 'Narmada Grain & Brass', city: 'Saharanpur', craftFocus: 'Woodwork', years: 9, reply: '~12 min', online: false, initials: 'AD', color: '#835242', bio: 'Reclaimed Burma teak serving ware and hand-hammered bell-metal oil lamps.' },
+      { id: 'art-kabir', name: 'Kabir Das', studioName: 'Brahmaputra Cane Works', city: 'Guwahati', craftFocus: 'Basketry', years: 14, reply: '~6 min', online: true, initials: 'KD', color: '#2E6B47', bio: 'Tightly plaited smoked cane baskets and split-bamboo storage vessels.' }
+    ];
+
+    const DEFAULT_PRODUCTS = [
+      { id: 'prod-pitcher', sku: 'CL-CER-104', name: 'Ash-Glazed Stoneware Pitcher', category: 'Ceramics', artisanId: 'art-meera', artisanName: 'Meera Kumari', city: 'Jaipur', price: 2450, availability: 'Ready to Ship', stock: 7, leadTime: 'Dispatches in 2 days', dimensions: '22 cm H × 13 cm W · 1.2 L', materials: 'High-fired stoneware clay, wood-ash glaze', care: 'Hand wash with mild soap.', description: 'Thrown on a kick wheel and dipped in a mineral wood-ash glaze that pools warm amber along the throwing ribs.', variants: [{ id: 'v1', label: 'Warm Ochre Glaze', delta: 0 }, { id: 'v2', label: 'Peacock Ash Glaze', delta: 150 }] },
+      { id: 'prod-throw', sku: 'CL-TEX-209', name: 'Indigo Block-Printed Kala Cotton Throw', category: 'Textiles', artisanId: 'art-raghav', artisanName: 'Raghav Nair', city: 'Bhuj', price: 3600, availability: 'Ready to Ship', stock: 5, leadTime: 'Dispatches in 2 days', dimensions: '210 cm × 140 cm', materials: '100% rain-fed Kala cotton, natural indigo', care: 'Cold gentle wash separately.', description: 'Woven on a traditional pit loom and hand-stamped with carved rosewood blocks using natural indigo.', variants: [{ id: 'v1', label: 'Deep Vat Indigo', delta: 0 }, { id: 'v2', label: 'Madder Terracotta', delta: 200 }] },
+      { id: 'prod-platter', sku: 'CL-WOD-312', name: 'Turned Reclaimed Teak Serving Platter', category: 'Woodwork', artisanId: 'art-ananya', artisanName: 'Ananya Deshmukh', city: 'Saharanpur', price: 2890, availability: 'Ready to Ship', stock: 4, leadTime: 'Dispatches in 3 days', dimensions: '36 cm dia × 3.5 cm H', materials: 'Seasoned reclaimed teak, beeswax finish', care: 'Wipe with damp cloth.', description: 'Lathe-turned from salvaged architectural teak beams and finished by hand with raw beeswax.', variants: [{ id: 'v1', label: 'Beeswax Natural', delta: 0 }, { id: 'v2', label: 'Smoked Walnut', delta: 150 }] },
+      { id: 'prod-lamp', sku: 'CL-BRS-418', name: 'Hammered Brass & Clay Table Diya Lamp', category: 'Brass & Metal', artisanId: 'art-ananya', artisanName: 'Ananya Deshmukh', city: 'Saharanpur', price: 4200, availability: 'Made to Order', stock: 3, leadTime: 'Crafted in 6–8 days', dimensions: '26 cm H × 16 cm shade', materials: 'Solid brass sheet, terracotta collar', care: 'Dust softly.', description: 'Planishing hammer marks diffuse warm amber light across dining tables and reading corners.', variants: [{ id: 'v1', label: 'Brushed Antique Brass', delta: 0 }, { id: 'v2', label: 'Oxide Terracotta Collar', delta: 250 }] },
+      { id: 'prod-basket', sku: 'CL-BSK-507', name: 'Smoked Cane Double-Weave Market Basket', category: 'Basketry', artisanId: 'art-kabir', artisanName: 'Kabir Das', city: 'Guwahati', price: 1750, availability: 'Ready to Ship', stock: 9, leadTime: 'Dispatches in 1–2 days', dimensions: '38 cm × 28 cm × 24 cm', materials: 'Assam cane cured over hearth smoke', care: 'Keep in dry space.', description: 'Double-walled hexagonal weave reinforced with braided rim bindings for produce or linens.', variants: [{ id: 'v1', label: 'Hearth-Smoked Amber', delta: 0 }, { id: 'v2', label: 'Sun-Dried Straw', delta: 0 }] },
+      { id: 'prod-planters', sku: 'CL-CER-119', name: 'Fluted Terracotta Planter Trio', category: 'Ceramics', artisanId: 'art-meera', artisanName: 'Meera Kumari', city: 'Jaipur', price: 1980, availability: 'Made to Order', stock: 6, leadTime: 'Crafted in 4–5 days', dimensions: '10, 14 & 18 cm diameters', materials: 'Porous red terracotta, white slip', care: 'Soak briefly before first potting.', description: 'Breathable unglazed red clay vessels hand-fluted on the wheel with matching catch saucers.', variants: [{ id: 'v1', label: 'Red Clay & White Slip', delta: 0 }, { id: 'v2', label: 'Carbon Smoke Fired', delta: 220 }] }
+    ];
+
+    const DEFAULT_MSGS = [
+      { id: 'm1', artisanId: 'art-meera', sender: 'artisan', time: '10:14 AM', text: 'Namaste! Welcome to Kiln & Ochre Studio. Ask about glazes or custom dinnerware sets anytime.' },
+      { id: 'm2', artisanId: 'art-raghav', sender: 'artisan', time: '09:45 AM', text: 'Hello from Bhuj. All our Kala cotton throws are woven on family pit looms.' },
+      { id: 'm3', artisanId: 'art-ananya', sender: 'artisan', time: 'Yesterday', text: 'Greetings from Narmada Grain & Brass. We offer custom monogramming on teak platters.' },
+      { id: 'm4', artisanId: 'art-kabir', sender: 'artisan', time: 'Yesterday', text: 'Hello! Happy to weave custom pantry basket dimensions in smoked Assam cane.' }
+    ];
+
+    let state = {
+      category: 'All',
+      products: JSON.parse(localStorage.getItem('cl_single_products') || 'null') || DEFAULT_PRODUCTS,
+      cart: JSON.parse(localStorage.getItem('cl_single_cart') || '[]'),
+      messages: JSON.parse(localStorage.getItem('cl_single_msgs') || 'null') || DEFAULT_MSGS,
+      artisanId: 'art-meera',
+      studioTab: 'chat',
+      showCustomForm: false,
+      lastOrder: null,
+      paymentMethod: 'UPI / Card'
+    };
+
+    function save() {
+      try {
+        localStorage.setItem('cl_single_products', JSON.stringify(state.products));
+        localStorage.setItem('cl_single_cart', JSON.stringify(state.cart));
+        localStorage.setItem('cl_single_msgs', JSON.stringify(state.messages));
+      } catch (e) {}
+    }
+
+    function inr(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+
+    function svgArtwork(id) {
+      const map = {
+        'prod-pitcher': `<svg viewBox="0 0 400 300" width="100%" height="100%"><rect width="400" height="300" fill="#FDEAE4"/><ellipse cx="200" cy="252" rx="115" ry="18" fill="#DCC1B8"/><path d="M238 102 C288 96,294 176,250 198" fill="none" stroke="#7A2B11" stroke-width="14" stroke-linecap="round"/><path d="M156 68 L142 74 C156 96,152 112,134 146 C118 176,126 226,154 246 L246 246 C274 226,282 176,266 146 C248 112,244 96,252 72 Z" fill="#893315"/><path d="M156 68 L252 72 C244 94,248 112,260 136 C240 140,224 126,204 146 C188 156,168 122,148 128 Z" fill="#FFF1ED" opacity="0.72"/></svg>`,
+        'prod-throw': `<svg viewBox="0 0 400 300" width="100%" height="100%"><rect width="400" height="300" fill="#FFF1ED"/><rect x="76" y="44" width="248" height="206" rx="6" fill="#005764"/><rect x="88" y="56" width="224" height="182" rx="4" fill="#00444F"/><path d="M76 146 H324 V250 H76 Z" fill="#006A7A"/><circle cx="140" cy="100" r="10" fill="none" stroke="#FFF8F6" stroke-width="2"/><circle cx="200" cy="100" r="10" fill="none" stroke="#FFF8F6" stroke-width="2"/><circle cx="260" cy="100" r="10" fill="none" stroke="#FFF8F6" stroke-width="2"/><circle cx="140" cy="196" r="10" fill="none" stroke="#FFB59E" stroke-width="2"/><circle cx="200" cy="196" r="10" fill="none" stroke="#FFB59E" stroke-width="2"/><circle cx="260" cy="196" r="10" fill="none" stroke="#FFB59E" stroke-width="2"/></svg>`,
+        'prod-platter': `<svg viewBox="0 0 400 300" width="100%" height="100%"><rect width="400" height="300" fill="#FFF8F6"/><ellipse cx="200" cy="158" rx="134" ry="76" fill="#563524"/><ellipse cx="200" cy="150" rx="134" ry="74" fill="#9A5B00"/><ellipse cx="200" cy="152" rx="108" ry="55" fill="#B5743C"/><ellipse cx="242" cy="144" rx="22" ry="12" fill="#893315"/></svg>`,
+        'prod-lamp': `<svg viewBox="0 0 400 300" width="100%" height="100%"><rect width="400" height="300" fill="#FDEAE4"/><rect x="195" y="140" width="10" height="92" fill="#9A5B00"/><path d="M148 250 H252 L236 228 H164 Z" fill="#B87E24"/><rect x="184" y="182" width="32" height="28" rx="6" fill="#893315"/><path d="M124 146 C126 84,158 58,200 58 C242 58,274 84,276 146 Z" fill="#C99232"/></svg>`,
+        'prod-basket': `<svg viewBox="0 0 400 300" width="100%" height="100%"><rect width="400" height="300" fill="#FFF1ED"/><path d="M126 128 C134 46,266 46,274 128" fill="none" stroke="#835242" stroke-width="12" stroke-linecap="round"/><path d="M92 126 H308 L278 238 Q200 254 122 238 Z" fill="#A97952"/><rect x="86" y="122" width="228" height="14" rx="7" fill="#835242"/></svg>`,
+        'prod-planters': `<svg viewBox="0 0 400 300" width="100%" height="100%"><rect width="400" height="300" fill="#FDEAE4"/><path d="M204 126 C192 78,172 58,162 76 C174 96,188 112,204 126 Z" fill="#2E6B47"/><path d="M210 124 C222 72,246 56,254 76 C242 96,226 112,210 124 Z" fill="#3C8359"/><path d="M84 156 H160 L148 232 H96 Z" fill="#A84A2A"/><path d="M164 124 H256 L242 238 H178 Z" fill="#893315"/><path d="M258 170 H322 L312 234 H268 Z" fill="#C46848"/></svg>`
+      };
+      return map[id] || map['prod-pitcher'];
+    }
+
+    document.getElementById('hero-artwork').innerHTML = `
+      <svg viewBox="0 0 640 480" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <rect width="640" height="480" fill="#FDEAE4"/>
+        <path d="M110 430 V200 C110 105,195 54,320 54 C445 54,530 105,530 200 V430 Z" fill="#FFF8F6" stroke="#DCC1B8" stroke-width="2"/>
+        <rect x="148" y="218" width="344" height="14" rx="4" fill="#835242"/>
+        <path d="M196 146 H236 C244 176,248 202,232 218 H200 C184 202,188 176,196 146 Z" fill="#893315"/>
+        <path d="M276 122 H310 C314 156,328 192,314 218 H272 C258 192,272 156,276 122 Z" fill="#005764"/>
+        <rect x="358" y="190" width="96" height="28" rx="5" fill="#005764"/>
+        <rect x="364" y="164" width="84" height="26" rx="5" fill="#DCC1B8"/>
+        <rect x="64" y="376" width="512" height="20" rx="5" fill="#835242"/>
+        <path d="M286 254 L344 256 C338 274,344 294,356 320 C366 344,356 368,336 376 H284 C264 368,254 344,264 320 C276 294,282 274,286 254 Z" fill="#A84A2A"/>
+      </svg>`;
+
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-toggle-btn').textContent = dark ? 'Light Mode' : 'Dark Mode';
+    }
+
+    function updateCartBadge() {
+      const count = state.cart.reduce((s, i) => s + i.quantity, 0);
+      document.getElementById('header-cart-count').textContent = `(${count})`;
+    }
+
+    function renderCategories() {
+      const cats = ['All', 'Ceramics', 'Textiles', 'Woodwork', 'Brass & Metal', 'Basketry'];
+      document.getElementById('category-tabs').innerHTML = cats.map(c =>
+        `<button type="button" class="tab-btn ${state.category === c ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>`
+      ).join('');
+    }
+
+    function setCategory(c) { state.category = c; renderCategories(); renderCatalog(); }
+
+    function renderCatalog() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const sort = document.getElementById('sort-select').value;
+      let items = state.products.filter(p =>
+        (state.category === 'All' || p.category === state.category) &&
+        (!q || p.name.toLowerCase().includes(q) || p.artisanName.toLowerCase().includes(q) || p.city.toLowerCase().includes(q))
+      );
+      if (sort === 'price-asc') items = [...items].sort((a, b) => a.price - b.price);
+      if (sort === 'price-desc') items = [...items].sort((a, b) => b.price - a.price);
+
+      const grid = document.getElementById('catalog-grid');
+      if (!items.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;background:var(--surface-lowest);border:1px solid var(--outline-var);border-radius:12px;padding:36px;text-align:center;"><h3>No matching crafts found</h3><p class="section-sub">Reset filters or submit a custom request below.</p></div>`;
+        return;
+      }
+      grid.innerHTML = items.map(p => `
+        <article class="card">
+          <button type="button" class="card-media" onclick="openModal('${p.id}')" aria-label="Inspect ${p.name}">${svgArtwork(p.id)}</button>
+          <div class="card-body">
+            <div>
+              <div class="card-meta">
+                <span>${p.category} · ${p.artisanName} · ${p.city}</span>
+                <strong style="color:${p.availability === 'Ready to Ship' ? 'var(--success)' : 'var(--tertiary)'}">${p.availability}</strong>
+              </div>
+              <button type="button" class="card-title" onclick="openModal('${p.id}')">${p.name}</button>
+              <p class="card-desc">${p.description}</p>
+            </div>
+            <div class="card-foot">
+              <div class="card-price-row">
+                <strong class="mono" style="font-size:18px;">${inr(p.price)}</strong>
+                <span class="mono" style="font-size:12px;color:var(--on-muted);">${p.stock > 0 ? p.stock + ' available' : 'Out of stock'}</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn-primary" ${p.stock <= 0 ? 'disabled' : ''} onclick="addToCart('${p.id}', 0)">Add to Cart</button>
+                <button type="button" class="btn-secondary" style="color:var(--tertiary);" onclick="chatWith('${p.artisanId}', '${p.name.replace(/'/g, "\\'")}')">Chat with Maker</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openModal(prodId) {
+      const p = state.products.find(x => x.id === prodId);
+      if (!p) return;
+      let selIdx = 0;
+      const draw = () => {
+        const v = p.variants[selIdx];
+        document.getElementById('pdp-card').innerHTML = `
+          <div style="background:var(--surface-container);padding:24px;display:flex;align-items:center;justify-content:center;">${svgArtwork(p.id)}</div>
+          <div style="padding:28px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <p style="font-size:12px;font-weight:700;color:var(--on-muted);margin:0;">${p.category} · ${p.artisanName} · ${p.city}</p>
+              <h3 style="font-size:30px;margin-top:6px;">${p.name}</h3>
+              <p class="mono" style="font-size:22px;font-weight:700;color:var(--primary);margin:10px 0;">${inr(p.price + v.delta)} <span style="font-size:12px;color:var(--on-muted);font-weight:500;">${p.sku} · ${p.leadTime}</span></p>
+              <p style="font-size:14px;color:var(--on-muted);">${p.description}</p>
+              <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;">
+                ${p.variants.map((vr, i) => `<button type="button" class="btn-secondary" style="${i === selIdx ? 'border-color:var(--primary);background:var(--surface-container);' : ''}" onclick="window._pdpPick(${i})">${vr.label}${vr.delta ? ' +' + inr(vr.delta) : ''}</button>`).join('')}
+              </div>
+              <div style="margin-top:16px;border-top:1px solid var(--outline-var);padding-top:12px;font-size:12px;">
+                <div><strong>Dimensions:</strong> ${p.dimensions}</div>
+                <div style="margin-top:4px;"><strong>Materials:</strong> ${p.materials}</div>
+                <div style="margin-top:4px;"><strong>Care:</strong> ${p.care}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:20px;">
+              <button type="button" class="btn-primary" style="flex:1;" ${p.stock <= 0 ? 'disabled' : ''} onclick="addToCart('${p.id}', ${selIdx}); closeModal();">Add to Cart</button>
+              <button type="button" class="btn-secondary" onclick="closeModal()">Close</button>
+            </div>
+          </div>`;
+      };
+      window._pdpPick = (i) => { selIdx = i; draw(); };
+      draw();
+      document.getElementById('pdp-backdrop').classList.add('open');
+    }
+
+    function closeModal(e) {
+      if (!e || e.target.id === 'pdp-backdrop') document.getElementById('pdp-backdrop').classList.remove('open');
+    }
+
+    function addToCart(prodId, variantIdx) {
+      const p = state.products.find(x => x.id === prodId);
+      if (!p || p.stock <= 0) return;
+      const v = p.variants[variantIdx] || p.variants[0];
+      const existing = state.cart.find(i => i.productId === p.id && i.variantId === v.id);
+      if (existing) existing.quantity += 1;
+      else state.cart.push({ productId: p.id, variantId: v.id, variantLabel: v.label, name: p.name, artisanName: p.artisanName, price: p.price + v.delta, quantity: 1 });
+      state.lastOrder = null;
+      save();
+      updateCartBadge();
+    }
+
+    function openCart() { renderCart(); document.getElementById('cart-backdrop').classList.add('open'); }
+    function closeCart(e) { if (!e || e.target.id === 'cart-backdrop') document.getElementById('cart-backdrop').classList.remove('open'); }
+
+    function updateQty(prodId, varId, delta) {
+      state.cart = state.cart.map(i => i.productId === prodId && i.variantId === varId ? { ...i, quantity: i.quantity + delta } : i).filter(i => i.quantity > 0);
+      save(); updateCartBadge(); renderCart();
+    }
+
+    function renderCart() {
+      const body = document.getElementById('cart-body');
+      const title = document.getElementById('cart-title');
+      if (state.lastOrder) {
+        title.textContent = 'Order Confirmation';
+        const o = state.lastOrder;
+        body.innerHTML = `
+          <div style="border:1px solid var(--outline-var);background:var(--surface-low);border-radius:12px;padding:16px;">
+            <strong style="color:var(--success);">Order <span class="mono">${o.id}</span> Confirmed — Preparing Shipment</strong>
+            <p style="font-size:12px;color:var(--on-muted);margin:8px 0 0;">Delivering to ${o.name} (${o.pin}) via ${o.method}.</p>
+          </div>
+          <div style="margin-top:16px;border:1px solid var(--outline-var);border-radius:12px;padding:16px;font-size:13px;">
+            ${o.items.map(i => `<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>${i.quantity} × ${i.name}</span><strong class="mono">${inr(i.price * i.quantity)}</strong></div>`).join('')}
+            <div style="border-top:1px solid var(--outline-var);padding-top:10px;margin-top:10px;display:flex;justify-content:space-between;font-weight:700;">
+              <span>Total</span><span class="mono">${inr(o.total)}</span>
+            </div>
+          </div>
+          <button type="button" class="btn-primary" style="width:100%;margin-top:18px;" onclick="state.lastOrder=null;closeCart();">Continue Browsing</button>`;
+        return;
+      }
+      title.textContent = 'Your Craft Cart';
+      if (!state.cart.length) {
+        body.innerHTML = `<div style="text-align:center;padding:48px 16px;"><h3>Your cart is empty</h3><p class="section-sub">Add handcrafted pieces from the catalog to begin checkout.</p></div>`;
+        return;
+      }
+      const sub = state.cart.reduce((s, i) => s + i.price * i.quantity, 0);
+      const ship = sub >= 3000 ? 0 : 180;
+      const total = sub + ship;
+      body.innerHTML = `
+        <div style="border:1px solid var(--outline-var);background:var(--surface-low);border-radius:8px;padding:10px 14px;font-size:12px;margin-bottom:16px;">
+          ${ship === 0 ? '<strong style="color:var(--success);">Free insured shipping unlocked.</strong>' : `Add <strong class="mono">${inr(3000 - sub)}</strong> more for free insured shipping.`}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${state.cart.map(i => `
+            <div style="border:1px solid var(--outline-var);background:var(--surface-low);border-radius:12px;padding:12px;">
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <strong style="font-size:14px;">${i.name}</strong>
+                <span class="mono" style="font-weight:700;">${inr(i.price * i.quantity)}</span>
+              </div>
+              <div style="font-size:12px;color:var(--on-muted);margin-top:2px;">${i.variantLabel} · ${i.artisanName}</div>
+              <div style="margin-top:10px;display:flex;gap:8px;align-items:center;">
+                <button type="button" class="btn-secondary" style="min-height:30px;padding:2px 10px;" onclick="updateQty('${i.productId}','${i.variantId}',-1)">-</button>
+                <span class="mono" style="font-weight:700;">${i.quantity}</span>
+                <button type="button" class="btn-secondary" style="min-height:30px;padding:2px 10px;" onclick="updateQty('${i.productId}','${i.variantId}',1)">+</button>
+              </div>
+            </div>`).join('')}
+        </div>
+        <form onsubmit="submitOrder(event)" style="margin-top:20px;border-top:1px solid var(--outline-var);padding-top:16px;display:flex;flex-direction:column;gap:10px;">
+          <strong style="font-size:14px;">Delivery &amp; Payment</strong>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="btn-secondary" style="${state.paymentMethod==='UPI / Card'?'border-color:var(--primary);background:var(--surface-container);':''}" onclick="state.paymentMethod='UPI / Card';renderCart();">UPI / Card</button>
+            <button type="button" class="btn-secondary" style="${state.paymentMethod==='Cash on Delivery'?'border-color:var(--primary);background:var(--surface-container);':''}" onclick="state.paymentMethod='Cash on Delivery';renderCart();">Cash on Delivery</button>
+          </div>
+          <input id="co-name" class="input" placeholder="Full Name" required />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input id="co-phone" class="input mono" placeholder="Phone (+91)" required />
+            <input id="co-pin" class="input mono" maxlength="6" pattern="\\d{6}" placeholder="6-digit PIN" required />
+          </div>
+          <textarea id="co-addr" class="input" rows="2" placeholder="Street address and city" required></textarea>
+          <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;padding-top:6px;">
+            <span>Total</span><span class="mono">${inr(total)}</span>
+          </div>
+          <button type="submit" class="btn-primary">Confirm Order · ${inr(total)}</button>
+        </form>`;
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const sub = state.cart.reduce((s, i) => s + i.price * i.quantity, 0);
+      const ship = sub >= 3000 ? 0 : 180;
+      state.cart.forEach(ci => {
+        const p = state.products.find(x => x.id === ci.productId);
+        if (p) p.stock = Math.max(0, p.stock - ci.quantity);
+      });
+      state.lastOrder = {
+        id: '#CL-' + Math.floor(1040 + Math.random() * 8900),
+        name: document.getElementById('co-name').value.trim(),
+        pin: document.getElementById('co-pin').value.trim(),
+        method: state.paymentMethod,
+        items: [...state.cart],
+        total: sub + ship
+      };
+      state.cart = [];
+      save(); updateCartBadge(); renderCatalog(); renderCart(); renderWorkspace();
+    }
+
+    function setStudioTab(tab) {
+      state.studioTab = tab;
+      document.getElementById('tab-buyer-btn').classList.toggle('active', tab === 'chat');
+      document.getElementById('tab-seller-btn').classList.toggle('active', tab === 'studio');
+      renderWorkspace();
+    }
+
+    function jumpToCustom() {
+      state.studioTab = 'chat';
+      state.showCustomForm = true;
+      setStudioTab('chat');
+      document.getElementById('custom-order').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function chatWith(artisanId, prodName) {
+      state.artisanId = artisanId;
+      setStudioTab('chat');
+      document.getElementById('makers').scrollIntoView({ behavior: 'smooth' });
+      const inp = document.getElementById('chat-input');
+      if (inp) inp.value = `Hi, I have a question about the ${prodName}.`;
+    }
+
+    function renderWorkspace() {
+      document.getElementById('artisan-list').innerHTML = ARTISANS.map(a => {
+        const count = state.messages.filter(m => m.artisanId === a.id).length;
+        return `
+          <button type="button" class="artisan-btn ${state.artisanId === a.id ? 'active' : ''}" onclick="state.artisanId='${a.id}';renderWorkspace();">
+            <div class="avatar" style="background:${a.color}">${a.initials}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;">
+                <span>${a.name}</span>
+                <span class="mono" style="font-size:11px;color:var(--on-muted);">${count} msg</span>
+              </div>
+              <div style="font-size:12px;color:var(--on-muted);">${a.studioName} · ${a.city}</div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px;">
+                <span style="color:var(--on-muted);">${a.craftFocus} · ${a.years} yrs</span>
+                <strong class="mono" style="color:${a.online ? 'var(--success)' : 'var(--on-muted)'}">${a.online ? 'Online · ' + a.reply : 'Reply ' + a.reply}</strong>
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+
+      const a = ARTISANS.find(x => x.id === state.artisanId);
+      const thread = state.messages.filter(m => m.artisanId === a.id);
+      const panel = document.getElementById('custom-order');
+
+      if (state.studioTab === 'chat') {
+        panel.innerHTML = `
+          <div class="panel-head">
+            <div>
+              <h3 style="font-size:24px;">${a.studioName}</h3>
+              <p class="section-sub">${a.name} · ${a.city} · ${a.bio}</p>
+            </div>
+            <button type="button" class="btn-secondary" style="border-color:var(--tertiary);color:var(--tertiary);" onclick="state.showCustomForm=!state.showCustomForm;renderWorkspace();">
+              ${state.showCustomForm ? 'Hide Custom Form' : 'Send Custom Request'}
+            </button>
+          </div>
+          ${state.showCustomForm ? `
+            <form class="custom-form" onsubmit="submitCustom(event)">
+              <strong style="font-size:14px;">Custom Order Specification for ${a.name}</strong>
+              <div class="form-grid">
+                <input id="cq-title" class="input" placeholder="Piece needed (e.g. 6 Pasta Bowls)" required />
+                <input id="cq-dim" class="input" placeholder="Dimensions (e.g. 22 cm dia)" required />
+                <input id="cq-fin" class="input" placeholder="Glaze / weave / finish" />
+                <input id="cq-bud" class="input mono" type="number" min="500" value="3500" required />
+              </div>
+              <div style="margin-top:10px;display:flex;justify-content:flex-end;gap:8px;">
+                <button type="button" class="btn-secondary" onclick="state.showCustomForm=false;renderWorkspace();">Cancel</button>
+                <button type="submit" class="btn-primary">Submit Custom Request</button>
+              </div>
+            </form>` : ''}
+          <div class="chat-log">
+            ${thread.map(m => `
+              <div class="msg-wrap ${m.sender}">
+                <div class="msg-bubble">
+                  <div>${m.text}</div>
+                  ${m.quote ? `
+                    <div class="quote-box">
+                      <div style="display:flex;justify-content:space-between;font-weight:700;">
+                        <span class="mono" style="color:var(--tertiary);">${m.quote.id}</span>
+                        <span style="color:${m.quote.status === 'Confirmed' ? 'var(--success)' : 'var(--warning)'};">${m.quote.status}</span>
+                      </div>
+                      <div style="font-weight:700;margin-top:4px;">${m.quote.title}</div>
+                      <div style="color:var(--on-muted);">${m.quote.dim} · ${m.quote.finish}</div>
+                      <div class="mono" style="margin-top:4px;font-weight:700;">Budget: ${inr(m.quote.budget)}${m.quote.quoted ? ' · Quote: ' + inr(m.quote.quoted) : ''}</div>
+                      ${m.quote.status === 'Quote Sent' ? `<button type="button" class="btn-tertiary" style="margin-top:8px;background:var(--success);color:var(--on-success);min-height:32px;" onclick="updateQuote('${m.id}','Confirmed')">Accept &amp; Confirm Order</button>` : ''}
+                    </div>` : ''}
+                </div>
+                <span class="msg-time mono">${m.sender === 'buyer' ? 'You' : a.name} · ${m.time}</span>
+              </div>`).join('')}
+          </div>
+          <form class="composer" onsubmit="sendBuyerMsg(event)">
+            <input id="chat-input" class="input" placeholder="Message ${a.name} directly..." required />
+            <button type="submit" class="btn-primary">Send</button>
+          </form>`;
+      } else {
+        const quotes = thread.filter(m => m.quote);
+        const studioProds = state.products.filter(p => p.artisanId === a.id);
+        panel.innerHTML = `
+          <div class="panel-head">
+            <div>
+              <h3 style="font-size:24px;">Seller Studio Desk · ${a.studioName}</h3>
+              <p class="section-sub">Reply to buyers, issue quotes in ₹, and update ready-to-ship stock.</p>
+            </div>
+          </div>
+          <div style="padding:20px;display:flex;flex-direction:column;gap:20px;">
+            <div>
+              <strong style="font-size:14px;">Incoming Custom Quote Requests</strong>
+              ${quotes.length ? quotes.map(q => `
+                <div style="margin-top:10px;border:1px solid var(--outline-var);background:var(--surface-low);border-radius:10px;padding:12px;font-size:13px;">
+                  <div style="display:flex;justify-content:space-between;font-weight:700;">
+                    <span class="mono" style="color:var(--tertiary);">${q.quote.id} · ${q.quote.title}</span>
+                    <span>${q.quote.status}</span>
+                  </div>
+                  <div style="color:var(--on-muted);font-size:12px;margin-top:4px;">${q.quote.dim} · ${q.quote.finish}</div>
+                  <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                    <input id="qp-${q.id}" class="input mono" type="number" value="${q.quote.quoted || q.quote.budget}" style="width:120px;min-height:36px;" />
+                    <button type="button" class="btn-tertiary" style="min-height:36px;" onclick="updateQuote('${q.id}','Quote Sent',document.getElementById('qp-${q.id}').value)">Send Quote</button>
+                    <button type="button" class="btn-tertiary" style="min-height:36px;background:var(--success);color:var(--on-success);" onclick="updateQuote('${q.id}','Confirmed',document.getElementById('qp-${q.id}').value)">Mark Confirmed</button>
+                  </div>
+                </div>`).join('') : `<p class="section-sub" style="margin-top:8px;">No custom quote requests yet. Switch to Buyer Chat to send one.</p>`}
+            </div>
+            <form onsubmit="sendSellerMsg(event)" style="display:flex;gap:8px;">
+              <input id="seller-reply-input" class="input" style="flex:1;" placeholder="Reply as ${a.name}..." required />
+              <button type="submit" class="btn-tertiary">Reply as Maker</button>
+            </form>
+            <div>
+              <strong style="font-size:14px;">Studio Inventory</strong>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>SKU</th><th>Piece</th><th>Price</th><th>Stock</th></tr></thead>
+                  <tbody>
+                    ${studioProds.map(p => `
+                      <tr>
+                        <td class="mono">${p.sku}</td>
+                        <td><strong>${p.name}</strong></td>
+                        <td class="mono">${inr(p.price)}</td>
+                        <td>
+                          <button type="button" class="btn-secondary" style="min-height:28px;padding:2px 8px;" onclick="adjStock('${p.id}',-1)">-</button>
+                          <span class="mono" style="margin:0 8px;font-weight:700;">${p.stock}</span>
+                          <button type="button" class="btn-secondary" style="min-height:28px;padding:2px 8px;" onclick="adjStock('${p.id}',1)">+</button>
+                        </td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>`;
+      }
+    }
+
+    function sendBuyerMsg(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chat-input');
+      const text = inp.value.trim();
+      if (!text) return;
+      const aid = state.artisanId;
+      const artisan = ARTISANS.find(x => x.id === aid);
+      state.messages.push({ id: 'm-' + Date.now(), artisanId: aid, sender: 'buyer', text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      inp.value = '';
+      save(); renderWorkspace();
+      setTimeout(() => {
+        state.messages.push({ id: 'mr-' + Date.now(), artisanId: aid, sender: 'artisan', text: `Thanks for messaging ${artisan.studioName}. I have noted your request and can confirm dispatch or custom sizing details.`, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+        save(); renderWorkspace();
+      }, 600);
+    }
+
+    function sendSellerMsg(e) {
+      e.preventDefault();
+      const inp = document.getElementById('seller-reply-input');
+      const text = inp.value.trim();
+      if (!text) return;
+      state.messages.push({ id: 'ms-' + Date.now(), artisanId: state.artisanId, sender: 'artisan', text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      save(); renderWorkspace();
+    }
+
+    function submitCustom(e) {
+      e.preventDefault();
+      const title = document.getElementById('cq-title').value.trim();
+      const dim = document.getElementById('cq-dim').value.trim();
+      const finish = document.getElementById('cq-fin').value.trim() || 'Maker recommended';
+      const budget = Number(document.getElementById('cq-bud').value);
+      state.messages.push({
+        id: 'mq-' + Date.now(),
+        artisanId: state.artisanId,
+        sender: 'buyer',
+        text: `Custom order request sent for ${title}.`,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        quote: { id: 'QUOTE #CL-' + Math.floor(400 + Math.random() * 599), title, dim, finish, budget, status: 'Pending Quote' }
+      });
+      state.showCustomForm = false;
+      save(); renderWorkspace();
+    }
+
+    function updateQuote(msgId, status, price) {
+      const m = state.messages.find(x => x.id === msgId);
+      if (m && m.quote) {
+        m.quote.status = status;
+        if (price) m.quote.quoted = Number(price);
+        save(); renderWorkspace();
+      }
+    }
+
+    function adjStock(prodId, delta) {
+      const p = state.products.find(x => x.id === prodId);
+      if (p) { p.stock = Math.max(0, p.stock + delta); save(); renderCatalog(); renderWorkspace(); }
+    }
+
+    renderCategories();
+    renderCatalog();
+    renderWorkspace();
+    updateCartBadge();
+  </script>
+</body>
+</html>

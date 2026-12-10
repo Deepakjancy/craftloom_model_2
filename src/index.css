@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --cl-bg: #FFF8F6;
+  --cl-surface-lowest: #FFFFFF;
+  --cl-surface-low: #FFF1ED;
+  --cl-surface-container: #FDEAE4;
+  --cl-surface-high: #F7E4DF;
+  --cl-surface-highest: #F1DED9;
+  --cl-on-surface: #231916;
+  --cl-on-surface-variant: #56423C;
+  --cl-outline: #89726B;
+  --cl-outline-variant: #DCC1B8;
+  --cl-primary: #893315;
+  --cl-on-primary: #FFFFFF;
+  --cl-primary-container: #A84A2A;
+  --cl-on-primary-container: #FFDFD5;
+  --cl-secondary: #835242;
+  --cl-on-secondary: #FFFFFF;
+  --cl-secondary-container: #FEBDA9;
+  --cl-on-secondary-container: #7A4A3A;
+  --cl-tertiary: #005764;
+  --cl-on-tertiary: #FFFFFF;
+  --cl-tertiary-container: #007181;
+  --cl-on-tertiary-container: #AFF0FF;
+  --cl-success: #2E6B47;
+  --cl-on-success: #FFFFFF;
+  --cl-warning: #9A5B00;
+  --cl-on-warning: #FFFFFF;
+  --cl-error: #BA1A1A;
+  --cl-on-error: #FFFFFF;
+}
+
+.dark {
+  --cl-bg: #1A110E;
+  --cl-surface-lowest: #150C09;
+  --cl-surface-low: #231916;
+  --cl-surface-container: #271D1A;
+  --cl-surface-high: #322824;
+  --cl-surface-highest: #3E322F;
+  --cl-on-surface: #F1DED9;
+  --cl-on-surface-variant: #DCC1B8;
+  --cl-outline: #A48B84;
+  --cl-outline-variant: #56423C;
+  --cl-primary: #FFB59E;
+  --cl-on-primary: #5D1800;
+  --cl-primary-container: #A84A2A;
+  --cl-on-primary-container: #FFDFD5;
+  --cl-secondary: #F8B8A4;
+  --cl-on-secondary: #4D2518;
+  --cl-secondary-container: #683B2C;
+  --cl-on-secondary-container: #E5A793;
+  --cl-tertiary: #80D3E5;
+  --cl-on-tertiary: #00363F;
+  --cl-tertiary-container: #007181;
+  --cl-on-tertiary-container: #AFF0FF;
+  --cl-success: #6FD096;
+  --cl-on-success: #00391D;
+  --cl-warning: #FFB951;
+  --cl-on-warning: #452600;
+  --cl-error: #FFB4AB;
+  --cl-on-error: #690005;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: "Lato", system-ui, -apple-system, sans-serif;
+    background-color: var(--cl-bg);
+    color: var(--cl-on-surface);
+  }
+
+  body {
+    background-color: var(--cl-bg);
+    color: var(--cl-on-surface);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: "Yrsa", Georgia, serif;
+  }
+
+  .font-mono-tabular {
+    font-family: "Red Hat Mono", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
